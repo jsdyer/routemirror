@@ -1,9 +1,10 @@
 import {atlasAxes, atlasView, lead, pointClass, pointStyle} from "./atlas-model.mjs";
-import {dayNames, directionName, routePath} from "./model.mjs";
+import {appParams, dayNames, directionName, routePath} from "./model.mjs";
 
 const by = id => document.getElementById(id);
 const text = (id, value) => { by(id).textContent = value; };
-const profile = route => "../../" + routePath(route);
+const profile = route => new URL(routePath(route), import.meta.url).href;
+const routeSwitch = by("route-switch");
 const limit = Number(by("peak-atlas").dataset.limit);
 const years = by("atlas-year"), periods = by("atlas-period"), axes = by("atlas-axis"), routes = by("atlas-route");
 const [yearDefault, periodDefault, axisDefault] = [years.value,periods.value,axes.value];
@@ -17,12 +18,19 @@ function setup(data) {
   function selectRoute(route) {
     const p = points.find(row => row.route === route);
     routes.value = p?.route || "";
+    if (routeSwitch) {
+      const [season, day] = periods.value.split("|");
+      const query = new URLSearchParams(appParams(routes.value, years.value, season, day));
+      query.set("view", "route");
+      routeSwitch.href = "?" + query;
+    }
     for (const dot of by("map-dots").children) {
       dot.setAttribute("aria-current", String(dot.dataset.route === route));
     }
     by("route-values").hidden = !p;
     by("route-pin").hidden = !p;
     text("readout-title", p ? "Route " + p.route : "No complete route pairs");
+    text("map-selection", p ? "Route " + p.route + " · AM " + lead(p.am,axis) + " · PM " + lead(p.pm,axis) : "No complete route pairs");
     if (!p) return;
     by("route-pin").style.cssText = pointStyle(p,limit);
     by("route-pin").firstElementChild.textContent = p.route;
@@ -83,6 +91,7 @@ function setup(data) {
   }
   function save() {
     const url = new URL(location.href);
+    if (routeSwitch) url.searchParams.set("view", "network");
     for (const [name,input] of [["year",years],["period",periods],["axis",axes],["route",routes]]) {
       if (input.value) url.searchParams.set(name,input.value);
       else url.searchParams.delete(name);

@@ -7,7 +7,7 @@ const options = (pairs, selected) => pairs.map(([value, label]) =>
 const periodLabel = (s,d) => s + " " + (dayNames[d] || d);
 const percent = x => x.toFixed(1) + "%";
 
-export function atlasPage(data) {
+export function atlasPage(data, base = "../../") {
   const limit = atlasLimit(data);
   const years = data.years.slice().sort((a,b) => b-a);
   const periods = conditions(data);
@@ -27,10 +27,10 @@ export function atlasPage(data) {
   const {year,s,d,axisKey,view} = start;
   const axis = atlasAxes[axisKey], [a,b] = axis.map(directionName);
   const selected = view.points.find(p => p.route === "555") || view.points[0];
-  const marks = view.points.map(p => '<a href="../../' + routePath(p.route) + '" tabindex="-1" class="map-dot ' + pointClass(p) +
+  const marks = view.points.map(p => '<a href="' + base + routePath(p.route) + '" tabindex="-1" class="map-dot ' + pointClass(p) +
     '" data-route="' + esc(p.route) + '" style="' + pointStyle(p,limit) + '" title="Route ' + esc(p.route) +
     '" aria-label="Route ' + esc(p.route) + '" aria-current="' + (p === selected) + '"></a>').join("");
-  const row = p => '<tr><th scope="row"><a href="../../' + routePath(p.route) + '">Route ' + esc(p.route) +
+  const row = p => '<tr><th scope="row"><a href="' + base + routePath(p.route) + '">Route ' + esc(p.route) +
     '</a></th><td>' + esc(lead(p.am,axis)) + '</td><td>' + esc(lead(p.pm,axis)) + '</td><td>' + p.pattern + '</td></tr>';
   return `<section aria-label="Peak-load atlas" id="peak-atlas" data-limit="${limit}">
   <div class="atlas-filters" hidden>
@@ -43,6 +43,7 @@ export function atlasPage(data) {
    <div class="map-frame">
     <div class="map-heading"><div><p class="map-date" id="map-date">${esc(periodLabel(s,d))} · ${year}</p><h2>Which way are buses fuller?</h2></div>
     <div class="map-key"><span>Reversal</span><span>Same direction</span><span>Tied peak</span></div></div>
+    <p class="map-selection" id="map-selection" aria-live="polite">Route ${esc(selected.route)} · AM ${esc(lead(selected.am,axis))} · PM ${esc(lead(selected.pm,axis))}</p>
     <div class="map-inner">
      <div class="map-top"><span id="pm-up">${b}</span> leads in the afternoon</div>
      <div class="map-space" id="map-space" role="group" aria-label="Bus routes by directional load gap">
@@ -53,7 +54,7 @@ export function atlasPage(data) {
      <div class="map-bottom"><span id="pm-down">${a}</span> leads in the afternoon</div>
      <div class="map-axis"><strong id="am-left">← ${a} ${limit}</strong><span>Morning lead</span><strong id="am-right">${limit} ${b} →</strong></div>
     </div>
-    <p class="map-scale">Centre lines mark ties. Each grid step is ${limit/4} percentage points.</p>
+    <p class="map-scale">Centre lines mark ties. Each grid step is ${limit/4} percentage points. <a href="${esc(data.source)}">TransLink peak-load data</a></p>
    </div>
    <div class="route-readout">
     <h2 id="readout-title">Route ${esc(selected.route)}</h2>
@@ -63,7 +64,7 @@ export function atlasPage(data) {
      <table class="raw-values"><caption>Peak load factor</caption><thead><tr><th scope="col">Direction</th><th scope="col">AM</th><th scope="col">PM</th></tr></thead><tbody>
      <tr><th scope="row" id="first-dir">${a}</th><td id="first-am">${percent(selected.values[0])}</td><td id="first-pm">${percent(selected.values[2])}</td></tr>
      <tr><th scope="row" id="second-dir">${b}</th><td id="second-am">${percent(selected.values[1])}</td><td id="second-pm">${percent(selected.values[3])}</td></tr></tbody></table>
-     <a id="atlas-profile" href="../../${routePath(selected.route)}">Read the Route ${esc(selected.route)} record</a>
+     <a id="atlas-profile" href="${base}${routePath(selected.route)}">Read the Route ${esc(selected.route)} record</a>
     </div>
    </div>
   </div>

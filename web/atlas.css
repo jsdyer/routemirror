@@ -39,8 +39,25 @@
 .gap-readings dt { color:#34595c; font-size:.82rem; }
 .gap-readings dd { font-size:1.08rem; font-weight:700; margin:0 0 .55rem; }
 .raw-values { font-size:.88rem; margin: .65rem 0 1rem; white-space:nowrap; }
-.recordpage .raw-values th,.recordpage .raw-values td { padding:.25rem .17rem; min-width:0; }
-.recordpage .raw-values caption { padding:0 0 .25rem; }
+#peak-atlas .raw-values th, #peak-atlas .raw-values td { padding:.25rem .17rem; min-width:0; }
+.raw-values caption { padding:0 0 .25rem; text-align:left; font-weight:700; }
 #atlas-profile { font-weight:700; }
 #atlas-count { font-size:.93rem; }
 @media(max-width:720px) { .atlas-desk { grid-template-columns:1fr; } .route-readout { width:100%; } .atlas-filters select { min-height:2.6rem; } }
+
+.map-scale a { color: inherit; }
+.map-selection { display: none; }
+@media (max-width:720px) {
+  .map-selection { display: block; margin: .7rem 0 0; color: #eaf3e8; font-size: .85rem; }
+}
+.view-switch { display: flex; flex-wrap: wrap; gap: .3rem; border-bottom: 1px solid var(--line); margin: .8rem 0 1rem; }
+.view-switch a { display: block; padding: .5rem .8rem; font-weight: 650; text-decoration: none; border-bottom: 3px solid transparent; }
+.view-switch a[aria-current="page"] { border-color: var(--teal); }
+.view-switch a:hover { text-decoration: underline; }
+.view-switch [hidden] { display: none; }
+body[data-tool="routemirror"]:not(.recordpage) #peak-atlas { margin-top: 0; }
+@media (max-width: 540px) {
+  .atlas-filters:has(#atlas-axis) { display: grid; grid-template-columns: 4.9rem minmax(0,1fr); gap: .45rem .65rem; }
+  .atlas-filters label:has(#atlas-axis) { grid-column: 1 / -1; }
+  .atlas-filters select { margin-top: 0; }
+}

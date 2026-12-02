@@ -45,6 +45,12 @@ try {
     const ranks = reversals(routes),
       match = ranks.find((r) => r.route === route);
     by("welcome").textContent = "Showing Route " + route + " · " + by("season").value + " " + (dayNames[by("day").value] || by("day").value) + " " + year + ". Change the route or season below.";
+    const axis = record.WEST || record.EAST ? "ew" : record.NORTH || record.SOUTH ? "ns" : "";
+    const networkParams = new URLSearchParams({view: "network", route, year,
+      period: [by("season").value, by("day").value].join("|")});
+    if (axis) networkParams.set("axis", axis);
+    by("atlas-switch").href = "?" + networkParams;
+    by("route-switch").href = "?view=route&" + appParams(route, year, by("season").value, by("day").value);
     by("profile").href = "./" + routePath(route);
     by("profile").textContent = "Read Route " + route + "’s full record";
     const annual = data.annual?.[year]?.[route];

@@ -6,7 +6,8 @@
     <title>Metro Vancouver Bus Loads by Direction · CoolCode</title>
     <meta name="description" content="{{DESCRIPTION}}" />
     <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs"></script>
+    <link rel="stylesheet" href="./atlas.css" />
+    <script type="module" src="./home.mjs"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
   <body data-tool="{{TOOL_ID}}">
@@ -18,11 +19,15 @@
     </header>
     <main>
       <h1>{{TITLE}}</h1>
-      <p class="lead">Choose a Metro Vancouver bus route to see which direction carries the fuller buses in the morning and afternoon.</p>
-      <!-- route-welcome -->
-      <p class="recordnav"><a href="./records/">Browse route records</a> · <a href="./records/tour/">Follow the three-route tour</a> · <a href="./compass.html">Explore the transit route compass</a><!-- atlas-link --></p>
-      <p id="edition" class="edition"></p>
-      <section class="report" id="explorer">
+      <p class="lead" id="home-intro">Select a dot to compare a Metro Vancouver bus route’s morning and afternoon peak loads.</p>
+      <nav class="view-switch" aria-label="Bus load views">
+        <a id="atlas-switch" href="./records/peak-atlas/" aria-current="page">Network atlas</a>
+        <a id="route-switch" href="./records/">Route history</a>
+      </nav>
+      <!-- home-atlas -->
+      <section class="report" id="explorer" hidden>
+        <!-- route-welcome -->
+        <p id="edition" class="edition"></p>
         <h2>Directional peak loads</h2>
         <div class="filters">
           <label>Bus route<select id="route"></select></label
@@ -103,7 +108,8 @@
           </div>
         </details>
       </section>
-      <noscript><style>#explorer{display:none}</style><p>Each <a href="./records/">published route record</a> includes the values, years and sources.</p></noscript>
+      <p class="recordnav"><a href="./records/">Browse route records</a> · <a href="./records/tour/">Follow the three-route tour</a> · <a href="./compass.html">Explore the transit route compass</a><!-- atlas-link --></p>
+      <noscript><p>Each <a href="./records/">published route record</a> includes the values, years and sources.</p></noscript>
       <footer>
         <a
           href="https://www.translink.ca/plans-and-projects/strategies-plans-and-guidelines/managing-the-transit-network"

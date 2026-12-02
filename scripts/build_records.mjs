@@ -192,6 +192,8 @@ if(atlas) directory = '<p>'+link(root+atlasPath,"Explore the network peak-load a
 directory += '<p><a href="../compass.html">Compare route orientations in the GTFS transit compass</a></p>';
 emit("records/","Metro Vancouver bus route records","Compare annual boardings and directional peak loads for "+routes.length+" published route series in TransLink’s "+data.edition+" edition.",directory,"CollectionPage");
 const main=join(stage,"index.html");
-writeFileSync(main,readFileSync(main,"utf8").replace("<!-- atlas-link -->",atlas ? ' · <a href="./records/peak-atlas/">Explore the network peak-load atlas</a>' : "").replace("<!-- route-welcome -->",'<p class="welcome" id="welcome">'+esc("Showing Route "+first.route+" · "+name(baseS,baseD)+" "+firstY+". Change the route or season below.")+'</p><noscript>'+intro(introText)+'</noscript>'));
+writeFileSync(main,readFileSync(main,"utf8")
+  .replace("<!-- home-atlas -->", atlas ? atlasPage(data,"./") : "")
+  .replace("<!-- atlas-link -->",atlas ? ' · <a href="./records/peak-atlas/">Explore the network peak-load atlas</a>' : "").replace("<!-- route-welcome -->",'<p class="welcome" id="welcome">'+esc("Showing Route "+first.route+" · "+name(baseS,baseD)+" "+firstY+". Change the route or season below.")+'</p><noscript>'+intro(introText)+'</noscript>'));
 writeFileSync(join(stage,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...pages].sort().map(p=>'  <url><loc>'+esc(root+p)+'</loc></url>').join("\n")+'\n</urlset>\n');
 console.log(routes.length+" route profiles, "+periods.length+" service-period comparisons, tour and directory; "+pages.size+" sitemap URLs");

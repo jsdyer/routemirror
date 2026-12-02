@@ -30,6 +30,30 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/routemirror/")
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#map-space").bounding_box()["y"] < 550
+                assert page.locator("#map-dots a").count() > 20
+                assert page.locator("#atlas-route").input_value() == "555"
+                assert not page.locator("#explorer").is_visible()
+                page.locator("#atlas-axis").select_option("ns")
+                page.locator("#atlas-route").select_option("20")
+                page.locator("#atlas-period").select_option("Summer|Sat")
+                page.reload()
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#atlas-route").input_value() == "20"
+                page.locator("#route-switch").click()
+                page.locator("#leads tr").first.wait_for()
+                assert page.locator("#route").input_value() == "20"
+                assert page.locator("#season").input_value() == "Summer"
+                assert page.locator("#day").input_value() == "Sat"
+                page.locator("#atlas-switch").click()
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#atlas-route").input_value() == "20"
+                assert page.locator("#atlas-axis").input_value() == "ns"
+                assert page.locator("#atlas-period").input_value() == "Summer|Sat"
+                page.goto(f"http://127.0.0.1:{server.server_port}/routemirror/")
+                page.locator("#atlas-route").wait_for()
+                page.locator("#route-switch").click()
                 page.locator("#leads tr").first.wait_for()
                 assert page.locator("#route").input_value() == "555"
                 assert "comparable years" in page.locator("#patterns").inner_text()
@@ -48,8 +72,9 @@ def main():
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 home = f"http://127.0.0.1:{server.server_port}/routemirror/"
                 page.goto(home)
-                page.locator("#route option:checked").wait_for(state="attached")
-                assert page.locator("#route").bounding_box()["y"] < 844
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#map-space").bounding_box()["y"] < 650
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.screenshot(path=str(screenshots / "first-visit-phone.png"))
 
                 page.locator(".recordnav a").first.click()
@@ -67,6 +92,9 @@ def main():
                 assert "No peak measurements" in page.locator("#finding").inner_text()
                 plain = browser.new_page(java_script_enabled=False, viewport={"width":390,"height":844})
                 plain.goto(home)
+                assert plain.locator("#readout-title").inner_text() == "Route 555"
+                assert plain.locator("#atlas-profile").get_attribute("href") == "./records/routes/555/"
+                assert plain.locator("#map-dots a").count() > 20
                 plain.get_by_role("link",name="Browse route records").click()
                 plain.get_by_role("link",name="Route 555",exact=True).click()
                 assert "Annual boardings" in plain.locator("body").inner_text()
