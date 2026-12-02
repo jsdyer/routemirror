@@ -3,7 +3,7 @@
 [Open Route Mirror](https://coolcode.ca/routemirror/) to find Metro Vancouver bus routes whose busier direction reverses between the morning and afternoon peaks.
 
 <!-- coolcode:guide -->
-Start with Route 555 on fall weekdays or browse the published route records. Each profile compares the same peaks across years, links to exact interactive selections and shows annual boardings from TransLink’s companion table. The three-route tour moves from directional comparisons to a combined route whose annual series is available even though its peak directions are missing. A separate transit route compass compares the alignment of Toronto subway lines or a GTFS feed opened locally. The published schedule shapes are weighted by length.
+Start with Route 555 on fall weekdays or browse the published route records. Each profile compares the same peaks across years, links to exact interactive selections and shows annual boardings from TransLink’s companion table. The three-route tour moves from directional comparisons to a combined route whose annual series is available even though its peak directions are missing. A separate transit route compass compares the alignment of Toronto subway lines or a GTFS feed opened locally. The published schedule shapes are weighted by length. In the network peak-load atlas, select Route 555 to see the difference between its two directions at each peak and compare its position with other routes on the same axis.
 <!-- /coolcode:guide -->
 
 ## Reading the records
@@ -19,6 +19,10 @@ The cross-year table holds season and day type constant and compares opposing di
 The directory groups published route numbers, including combined IDs such as 005/006. The monthly importer takes annual boardings and average peak load factors from the same edition’s annual bus route CSV. Annual boardings count boardings across the full year. Profiles keep these separate from the seasonal morning and afternoon figures. A profile requires at least one finite annual or directional measurement. A peak-only comparison requires both directions at both peaks on the same axis. Cross-links compare routes with the same morning and afternoon leaders on that axis, ordered by the summed absolute differences in their AM and PM gaps. When there is no such match, the comparison uses the closest annual boarding totals in the same year.
 
 The season/day pages show comparison denominators and repeating reversals. The static HTML, tour, directory and `sitemap.xml` are generated offline from the captured CSV data on every build. An interactive link preserves route, year, season and day in its URL. The source tables contain route IDs and directional measurements. They do not locate the stops where buses reached their peak loads.
+
+## Network peak-load atlas
+
+[Compare Metro Vancouver bus routes by the direction that carries fuller buses](https://coolcode.ca/routemirror/records/peak-atlas/). The horizontal position of a route shows its morning directional difference. The vertical position shows the afternoon difference. Each difference is in percentage points of reported peak load factor. A route on either centre line tied at that peak. The chart keeps one symmetric scale across both axes, years and service periods in the edition. Choose a dot or use the route selector to read the four measured load factors, then open the route’s record. The URL retains the selected route and conditions. Missing measurements exclude a route-direction pair from the plotted count. Selecting north/south only compares routes with that published pair. The initial chart and its linked route table are built into the page.
 
 ## Sources and maintenance
 

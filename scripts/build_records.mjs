@@ -1,6 +1,7 @@
 // Build every index, detail page and cross-link from the same native measurements.
 import {readFileSync, writeFileSync, mkdirSync} from "node:fs";
 import {join, relative, dirname} from "node:path";
+import {atlasPage} from "./atlas.mjs";
 import {pathToFileURL} from "node:url";
 
 const stage = process.argv[2];
@@ -32,7 +33,7 @@ const via = (r,y,s,d) => link(selection(r,y,s,d),"Open Route "+r+" with these co
 const note = '<p class="note">The load factor is the average load at the busiest point of each trip, expressed as a percentage of vehicle capacity. Figures can exceed 100%. The morning and afternoon columns use TransLink’s time bands beginning at 06:00 and 15:00. A gap is the difference between directions in percentage points. A dash means the measurement is missing.</p>';
 const sources = '<footer><h2>Source and dates</h2><p>TransLink’s '+esc(data.edition)+' Transit Service Performance Review covers '+years.join(", ")+'. Downloaded '+esc(data.retrieved)+'. Route Mirror checks monthly for a new edition. '+
   link(data.source,"Directional peak-load CSV")+' · '+link(data.annual_source,"Annual route totals CSV")+' · '+link(official,"TransLink performance review and definitions")+'</p></footer>';
-function emit(path,title,summary,body,type="Article") {
+function emit(path,title,summary,body,type="Article",extraHead="") {
   if (pages.has(path)) throw Error("Duplicate record "+path);
   pages.add(path);
   const dest=join(stage,path,"index.html"), css=relative(dirname(dest),join(stage,"style.css")).replaceAll("\\","/"), canonical=root+path;
@@ -49,7 +50,7 @@ function emit(path,title,summary,body,type="Article") {
   writeFileSync(dest,'<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>'+esc(title)+' · Route Mirror</title><meta name="description" content="'+esc(summary)+'"><link rel="canonical" href="'+canonical+'">'+
     '<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(summary)+'"><meta property="og:url" content="'+canonical+'">'+
-    '<meta property="og:type" content="article"><script type="application/ld+json">'+json+'</script><link rel="stylesheet" href="'+css+'"></head><body class="recordpage" data-tool="routemirror"><header><nav>'+
+    '<meta property="og:type" content="article"><script type="application/ld+json">'+json+'</script><link rel="stylesheet" href="'+css+'">'+extraHead+'</head><body class="recordpage" data-tool="routemirror"><header><nav>'+
     internal(link(root,"Route Mirror")+link(root+"records/","All records")+'</nav></header><main><h1>'+esc(title)+'</h1><p class="lead">'+esc(summary)+'</p>'+body+sources)+'</main></body></html>');
 }
 function period(s,d) {
@@ -115,6 +116,10 @@ const defaultSelection=selectionFor(data,routes.includes("555")?"555":routes[0])
 const baseS=defaultSelection.season, baseD=defaultSelection.day;
 const tourRoutes=[defaultSelection.route, routes.includes("99")?"99":routes.find(r=>r!==defaultSelection.route && periodAxis(r,latest,baseS,baseD)),
   routes.find(r=>r.includes("/") && !periodAxis(r,latest,baseS,baseD) && Number.isFinite(data.annual[latest]?.[r]?.[0]))].filter((r,i,all)=>r && all.indexOf(r)===i);
+const atlasPath="records/peak-atlas/";
+const atlas=atlasPage(data);
+if(atlas) emit(atlasPath,"Metro Vancouver bus peak-load atlas","Plot morning and afternoon load differences for Metro Vancouver bus routes. Select a dot to read the two directions’ load factors and see which routes switch their busier direction between peaks.",atlas+note,"WebPage",
+  '<link rel="stylesheet" href="../../atlas.css"><script type="module" src="../../atlas.mjs"></script>');
 for(const r of routes) {
   const {year:y,season:s,day:d}=selectionFor(data,r);
   const series=period(s,d), current=periodAxis(r,y,s,d), histories=series.histories.get(r);
@@ -138,6 +143,10 @@ for(const r of routes) {
     const lead=p=>!p?"—":p.leader?directionName(p.leader)+" +"+points(p.gap):"Tied";
     return [link(selection(r,y,ss,dd),name(ss,dd)),lead(comparison?.am),lead(comparison?.pm),pattern(comparison)];
   }))+'<p>Lead sizes are percentage points. '+link(root+conditionPath(s,d),"Compare all routes on "+name(s,d))+'</p>';
+  if(atlas && current){
+    const params = new URLSearchParams({route:r,year:y,period:[s,d].join("|"),axis:current.axis.includes("WEST")?"ew":"ns"});
+    body+='<p>'+link(root+atlasPath+"?"+params,"Locate Route "+r+" on the network peak-load atlas")+'</p>';
+  }
   body+=crosslinks(r,y,s,d);
   if(r==="555") body+='<h2>Connecting at Carvolth</h2><p>'+
     link("https://coolcode.ca/field-notes/carvolth-555-to-501-connection/","How much time do you need to change from the 555 to the 501?")+
@@ -179,9 +188,10 @@ for(const route of routes){
   buckets.get(group).push(route);
 }
 for(const [g,rs] of buckets) directory+='<section><h3>'+esc(g)+'</h3><div class="routegrid">'+rs.map(r=>link(profile(r),"Route "+r)).join("")+'</div></section>';
+if(atlas) directory = '<p>'+link(root+atlasPath,"Explore the network peak-load atlas")+'</p>'+directory;
 directory += '<p><a href="../compass.html">Compare route orientations in the GTFS transit compass</a></p>';
 emit("records/","Metro Vancouver bus route records","Compare annual boardings and directional peak loads for "+routes.length+" published route series in TransLink’s "+data.edition+" edition.",directory,"CollectionPage");
 const main=join(stage,"index.html");
-writeFileSync(main,readFileSync(main,"utf8").replace("<!-- route-welcome -->",'<p class="welcome" id="welcome">'+esc("Showing Route "+first.route+" · "+name(baseS,baseD)+" "+firstY+". Change the route or season below.")+'</p><noscript>'+intro(introText)+'</noscript>'));
+writeFileSync(main,readFileSync(main,"utf8").replace("<!-- atlas-link -->",atlas ? ' · <a href="./records/peak-atlas/">Explore the network peak-load atlas</a>' : "").replace("<!-- route-welcome -->",'<p class="welcome" id="welcome">'+esc("Showing Route "+first.route+" · "+name(baseS,baseD)+" "+firstY+". Change the route or season below.")+'</p><noscript>'+intro(introText)+'</noscript>'));
 writeFileSync(join(stage,"sitemap.xml"),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...pages].sort().map(p=>'  <url><loc>'+esc(root+p)+'</loc></url>').join("\n")+'\n</urlset>\n');
 console.log(routes.length+" route profiles, "+periods.length+" service-period comparisons, tour and directory; "+pages.size+" sitemap URLs");

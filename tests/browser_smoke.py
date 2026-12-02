@@ -74,7 +74,34 @@ def main():
                 plain.get_by_role("link",name="Continue to Route 99").click()
                 assert "99" in plain.locator("h1").inner_text()
                 plain.screenshot(path=str(screenshots / "route-phone.png"),full_page=True)
+                plain.goto(home + "records/peak-atlas/")
+                assert plain.locator("#map-dots a").count() > 0
+                plain.locator("#peak-atlas summary").click()
+                assert plain.locator("#atlas-rows tr").count() == plain.locator("#map-dots a").count()
                 plain.close()
+                page.goto(home + "records/peak-atlas/")
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#readout-title").inner_text() == "Route 555"
+                count = page.locator("#map-dots a").count()
+                assert count == page.locator("#atlas-route option").count()
+                first = page.locator("#map-dots a").first
+                # A dense network can put two routes on the same screen pixel.
+                first.dispatch_event("click")
+                assert page.locator("#atlas-route").input_value() == first.get_attribute("data-route")
+                page.locator("#atlas-axis").select_option("ns")
+                assert page.locator("#first-dir").inner_text() == "Northbound"
+                page.locator("#atlas-period").select_option("Summer|Sat")
+                page.locator("#atlas-year").select_option(index=1)
+                page.locator("#atlas-route").focus()
+                page.keyboard.press("End")
+                chosen = page.locator("#atlas-route").input_value()
+                page.reload()
+                page.locator("#atlas-route").wait_for()
+                assert page.locator("#readout-title").inner_text() == "Route " + chosen
+                assert page.locator("#atlas-period").input_value() == "Summer|Sat"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator("#atlas-profile").click()
+                assert chosen in page.locator("h1").inner_text()
                 page.goto(f"http://127.0.0.1:{server.server_port}/routemirror/compass.html")
                 page.wait_for_function("document.querySelector('#status').textContent.includes('69.3%')")
                 assert 'Bloor' in page.locator('#line option:checked').inner_text()

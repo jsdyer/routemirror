@@ -7,7 +7,7 @@ export function pairs(record = {}) {
   return axes.filter(([a, b]) => record[a] || record[b]);
 }
 
-function compare(record, [a, b]) {
+export function compare(record, [a, b]) {
   function peak(index) {
     const left = record[a]?.[index], right = record[b]?.[index];
     if (!Number.isFinite(left) || !Number.isFinite(right)) return null;
